@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Dollar Visuals — Приватный клиент 1.21.4</title>
+<script src="https://jsdelivr.net"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
+  body{background:#090d10;color:#e6eef8;min-height:100vh}
+  header{display:flex;justify-content:space-between;align-items:center;padding:20px 8%;background:#0e1419;border-bottom:1px solid #1b2832}
+  .logo{font-size:22px;font-weight:800;color:#22c55e;letter-spacing:1px;cursor:pointer}
+  .nav-links{display:flex;gap:10px;align-items:center}
+  .btn{background:#22c55e;color:#06110a;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;transition:.2s}
+  .btn:hover{background:#4ade80}
+  .btn-dark{background:#162028;color:#fff;border:1px solid #253440}
+  .btn-red{background:#ef4444;color:#fff}
+  .wrap{max-width:1050px;margin:40px auto;padding:0 20px}
+  .hero{text-align:center;padding:40px 0}
+  .hero h1{font-size:42px;margin-bottom:12px}
+  .hero p{color:#94a3b8;font-size:17px;margin-bottom:28px}
+  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:30px}
+  .card{background:#0f161c;border:1px solid #1c2a35;border-radius:16px;padding:26px;text-align:center}
+  .card.top{border-color:#22c55e;box-shadow:0 0 25px rgba(34,197,94,.14)}
+  .price{font-size:34px;font-weight:800;color:#22c55e;margin:14px 0}
+  .card ul{list-style:none;color:#94a3b8;margin-bottom:22px;line-height:1.9;font-size:14px}
+  .box{background:#0f161c;border:1px solid #1c2a35;border-radius:16px;padding:28px;max-width:540px;margin:0 auto}
+  .rules-list{color:#cbd5e1;line-height:1.8;font-size:15px;margin:16px 0 24px;padding-left:20px}
+  .rules-list li{margin-bottom:10px}
+  input{width:100%;padding:12px;margin:8px 0 14px;background:#090d10;border:1px solid #23323e;border-radius:10px;color:#fff;font-size:15px}
+  .hidden{display:none}
+  table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}
+  th,td{padding:10px;border-bottom:1px solid #1b2832;text-align:left}
+  th{color:#22c55e}
+  .tag{padding:3px 8px;border-radius:6px;font-size:12px;font-weight:700}
+  .tag-ok{background:rgba(34,197,94,.18);color:#4ade80}
+  .tag-no{background:rgba(239,68,68,.18);color:#f87171}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" onclick="show('home')">DOLLAR VISUALS • 1.21.4</div>
+  <div class="nav-links">
+    <button class="btn btn-dark" onclick="show('home')">Главная</button>
+    <button class="btn btn-dark" onclick="show('rules')">Правила</button>
+    <span id="navGuest">
+      <button class="btn" onclick="show('auth')">Войти / Регистрация</button>
+    </span>
+    <span id="navUser" class="hidden">
+      <button class="btn btn-dark" onclick="loadMe()">Кабинет</button>
+      <button id="adminTabBtn" class="btn hidden" onclick="openAdmin()">Пульт управления</button>
+      <button class="btn btn-red" onclick="logout()">Выйти</button>
+    </span>
+  </div>
+</header>
+<div class="wrap">
+  <div id="secHome">
+    <div class="hero">
+      <h1>Визуалы нового поколения 1.21.4</h1>
+      <p>Плавные анимации, 3D-эффекты, кастомный HUD и официальный лаунчер</p>
+      <button class="btn" onclick="show('auth')">Личный кабинет и покупка</button>
+    </div>
+    <div class="plans">
+      <div class="card"><h3>30 ДНЕЙ</h3><div class="price">100 ₽</div><button class="btn" onclick="buy('30d')">Выбрать</button></div>
+      <div class="card"><h3>100 ДНЕЙ</h3><div class="price">200 ₽</div><button class="btn" onclick="buy('100d')">Выбрать</button></div>
+      <div class="card top"><h3>НАВСЕГДА</h3><div class="price">300 ₽</div><button class="btn" onclick="buy('life')">Выбрать</button></div>
+    </div>
+  </div>
+
+  <div id="secRules" class="hidden">
+    <div class="box" style="max-width:650px">
+      <h2>Правила Dollar Visuals</h2>
+      <ul class="rules-list">
+        <li><b>1. Привязка (HWID):</b> Подписка привязывается к ПК при первом входе.</li>
+        <li><b>2. Запрет передачи:</b> Передача аккаунта другим лицам ведёт к бану.</li>
+        <li><b>3. Сброс HWID:</b> При апгрейде ПК пишите в поддержку. Моментальный сброс — <b>50 ₽</b>.</li>
+      </ul>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="https://discord.gg" target="_blank" class="btn btn-dark" style="text-decoration:none">Discord</a>
+        <a href="https://t.me" target="_blank" class="btn btn-dark" style="text-decoration:none">Telegram</a>
+        <button class="btn" onclick="buy('reset_hwid')">Сбросить за 50 ₽</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="secAuth" class="hidden">
+    <div class="box" style="max-width:420px">
+      <h2>Аккаунт Dollar Visuals</h2>
+      <div id="stepCreds">
+        <input id="email" type="email" placeholder="Почта (Gmail / Email)">
+        <input id="pass" type="password" placeholder="Пароль">
+        <div style="display:flex;gap:10px">
+          <button class="btn" style="flex:1" onclick="doLogin()">Войти</button>
+          <button class="btn btn-dark" style="flex:1" onclick="doRegister()">Регистрация</button>
+        </div>
+      </div>
+      <div id="stepOtp" class="hidden">
+        <p style="color:#94a3b8;font-size:14px;margin:8px 0">Мы отправили код на почту. Введите его:</p>
+        <input id="otpCode" type="text" placeholder="Код из письма">
+        <button class="btn" style="width:100%" onclick="verifyOtp()">Подтвердить почту</button>
+      </div>
+      <p id="authErr" style="color:#f87171;margin-top:10px;font-size:14px"></p>
+    </div>
+  </div>
+  <div id="secCabinet" class="hidden">
+    <div class="box">
+      <h2>Личный кабинет</h2>
+      <p style="margin:14px 0;color:#94a3b8">Почта: <b id="uEmail" style="color:#fff"></b></p>
+      <p style="margin:14px 0;color:#94a3b8">Статус подписки: <span id="uSub"></span></p>
+      <hr style="border-color:#1b2832;margin:18px 0">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a id="dlLauncherBtn" href="DollarVisuals.exe" download="DollarVisuals.exe" class="btn hidden" style="text-decoration:none">Скачать лаунчер</a>
+        <button class="btn btn-dark" onclick="show('home')">Купить / Продлить</button>
+        <button class="btn btn-dark" onclick="buy('reset_hwid')">Сброс HWID — 50 ₽</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="secAdmin" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>Пульт управления</h2>
+      <input id="search" placeholder="Поиск по Email..." style="width:240px;margin:0" oninput="renderUsers()">
+    </div>
+    <table>
+      <thead><tr><th>Email</th><th>Подписка</th><th>HWID</th><th>Управление</th></tr></thead>
+      <tbody id="usersTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_n3x_S6rd06XIZLcc20rDWA_QkKk0pjj';
+const ADMIN_EMAIL = 'jonathankristall@gmail.com';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let currentUser = null;
+let pendingEmail = '';
+let allUsers = [];
+
+function show(name) {
+  ['Home','Rules','Auth','Cabinet','Admin'].forEach(s => document.getElementById('sec'+s).classList.add('hidden'));
+  document.getElementById('sec' + name[0].toUpperCase() + name.slice(1)).classList.remove('hidden');
+}
+
+async function doRegister() {
+  const email = document.getElementById('email').value.trim().toLowerCase();
+  const password = document.getElementById('pass').value;
+  document.getElementById('authErr').innerText = '';
+  const { error } = await sb.auth.signUp({ email, password });
+  if (error) return document.getElementById('authErr').innerText = error.message;
+  pendingEmail = email;
+  document.getElementById('stepCreds').classList.add('hidden');
+  document.getElementById('stepOtp').classList.remove('hidden');
+}
+
+async function verifyOtp() {
+  const token = document.getElementById('otpCode').value.trim();
+  const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'signup' });
+  if (error) return document.getElementById('authErr').innerText = 'Неверный код из письма';
+  document.getElementById('stepOtp').classList.add('hidden');
+  document.getElementById('stepCreds').classList.remove('hidden');
+  loadMe();
+}
+async function doLogin() {
+  const email = document.getElementById('email').value.trim().toLowerCase();
+  const password = document.getElementById('pass').value;
+  document.getElementById('authErr').innerText = '';
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) return document.getElementById('authErr').innerText = 'Неверная почта или пароль (либо не подтверждён код)';
+  loadMe();
+}
+
+async function loadMe() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return show('home');
+  currentUser = user;
+  document.getElementById('navGuest').classList.add('hidden');
+  document.getElementById('navUser').classList.remove('hidden');
+  if (user.email === ADMIN_EMAIL) document.getElementById('adminTabBtn').classList.remove('hidden');
+
+  let { data: prof } = await sb.from('profiles').select('*').eq('id', user.id).single();
+  if (!prof) {
+    await sb.from('profiles').insert({ id: user.id, email: user.email, sub_until: 0, hwid: '', banned: false });
+    prof = { email: user.email, sub_until: 0 };
+  }
+  document.getElementById('uEmail').innerText = prof.email;
+  const active = (prof.sub_until || 0) > Date.now();
+  const dlBtn = document.getElementById('dlLauncherBtn');
+  if (active) dlBtn.classList.remove('hidden'); else dlBtn.classList.add('hidden');
+  document.getElementById('uSub').innerHTML = active
+    ? `<span class="tag tag-ok">Активна до ${new Date(prof.sub_until).toLocaleDateString()}</span>`
+    : `<span class="tag tag-no">Не активна</span>`;
+  show('cabinet');
+}
+
+function buy(plan) {
+  if (!currentUser) return show('auth');
+  alert('Тариф выбран! Оплату подключим следующим шагом.');
+}
+
+async function logout() {
+  await sb.auth.signOut();
+  currentUser = null;
+  document.getElementById('navGuest').classList.remove('hidden');
+  document.getElementById('navUser').classList.add('hidden');
+  show('home');
+}
+
+async function openAdmin() {
+  show('admin');
+  const { data } = await sb.from('profiles').select('*').order('email');
+  allUsers = data || [];
+  renderUsers();
+}
+
+function renderUsers() {
+  const q = document.getElementById('search').value.toLowerCase();
+  document.getElementById('usersTable').innerHTML = allUsers.filter(u => (u.email || '').includes(q)).map(u => {
+    const ok = (u.sub_until || 0) > Date.now();
+    const subTxt = ok ? `до ${new Date(u.sub_until).toLocaleDateString()}` : 'Нет';
+    return '<tr><td>'+u.email+(u.banned?' <span class="tag tag-no">БАН</span>':'')+'</td>'
+      +'<td><span class="tag '+(ok?'tag-ok':'tag-no')+'">'+subTxt+'</span></td>'
+      +'<td><code>'+(u.hwid?u.hwid.slice(0,12)+'...':'Не привязан')+'</code></td>'
+      +'<td><button class="btn" style="padding:5px 8px" onclick="act(\''+u.id+'\',\'give\',30)">+30д</button> '
+      +'<button class="btn" style="padding:5px 8px" onclick="act(\''+u.id+'\',\'give\',100)">+100д</button> '
+      +'<button class="btn" style="padding:5px 8px" onclick="act(\''+u.id+'\',\'give\',36500)">Навсегда</button> '
+      +'<button class="btn btn-dark" style="padding:5px 8px" onclick="act(\''+u.id+'\',\'hwid\',0)">Сброс HWID</button> '
+      +'<button class="btn btn-red" style="padding:5px 8px" onclick="act(\''+u.id+'\',\'remove\',0)">Забрать</button> '
+      +'<button class="btn btn-red" style="padding:5px 8px" onclick="act(\''+u.id+'\',\'ban\','+(u.banned?0:1)+')">Бан</button></td></tr>';
+  }).join('');
+}
+
+async function act(id, type, val) {
+  if (type === 'give') await sb.from('profiles').update({ sub_until: Date.now() + val * 86400000 }).eq('id', id);
+  if (type === 'remove') await sb.from('profiles').update({ sub_until: 0 }).eq('id', id);
+  if (type === 'hwid') await sb.from('profiles').update({ hwid: '' }).eq('id', id);
+  if (type === 'ban') await sb.from('profiles').update({ banned: val === 1 }).eq('id', id);
+  openAdmin();
+}
+
+loadMe();
+</script>
+</body>
+</html>
